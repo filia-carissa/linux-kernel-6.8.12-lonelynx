@@ -40,7 +40,7 @@ echo "========== [3/5] Validating Config =========="
 make O="$OUT_DIR" olddefconfig
 
 echo "========== [4/5] Starting the Compilation Process (Tarball) =========="
-make O="$OUT_DIR" CC="ccache gcc" -j4 tarxz-pkg
+make O="$OUT_DIR" CC="ccache gcc" INSTALL_MOD_STRIP=1 -j4 tarxz-pkg
 
 echo "========== [5/5] Finished! =========="
 echo "The build result file (.tar.xz) is available in the folder: $OUT_DIR/"
