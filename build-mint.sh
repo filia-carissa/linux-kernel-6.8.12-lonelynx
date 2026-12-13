@@ -41,7 +41,7 @@ make O="$OUT_DIR" olddefconfig
 
 echo "========== [4/5] Starting the Compilation Process (Out-of-Tree) =========="
 
-make O="$OUT_DIR" CC="ccache gcc" -j4 bindeb-pkg
+make O="$OUT_DIR" CC="ccache gcc" INSTALL_MOD_STRIP=1 -j4 bindeb-pkg
 
 echo "========== [5/5] Finished! =========="
 echo "The resulting .deb and kiner files are in a folder one level above out/"
