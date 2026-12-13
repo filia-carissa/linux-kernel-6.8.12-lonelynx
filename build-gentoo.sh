@@ -17,9 +17,9 @@ mkdir -p "$OUT_DIR"
 echo "========== [1/5] Preparing Config =========="
 
 if [ ! -f "$OUT_DIR/.config" ]; then
-    if [ -f "i5_2500.config" ]; then
-        echo "Using i5_2500.config from root..."
-        cp i5_2500.config "$OUT_DIR/.config"
+    if [ -f "gentoo.config" ]; then
+        echo "Using gentoo.config from root..."
+        cp gentoo.config "$OUT_DIR/.config"
     else
         echo "Error: File i5_2500.config not found in root folder!"
         exit 1
