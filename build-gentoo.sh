@@ -2,7 +2,7 @@
 set -e
 
 # ====================================================
-# SCRIPT BUILD KERNEL OUT-OF-TREE UNTUK GENTOO
+# SCRIPT BUILD KERNEL OUT-OF-TREE FOR GENTOO
 # Target: Intel Core i5-2500 (Sandy Bridge)
 # ====================================================
 
