@@ -1,11 +1,5 @@
 #!/bin/bash
 set -e
-
-# ====================================================
-# SCRIPT BUILD KERNEL CLEAN / OUT-OF-TREE (Mint/Ubuntu)
-# Target: Intel Core i5-2500 (Sandy Bridge)
-# ====================================================
-
 if [ ! -f "Kbuild" ]; then
  echo "Error: Run this script from the root of the kernel source folder!"
  exit 1
