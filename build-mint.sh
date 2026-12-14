@@ -23,5 +23,5 @@ scripts/config --file "$OUT_DIR/.config" --set-str CONFIG_EXTRA_FIRMWARE ""
 echo "========== [3/5] Sync Config with Out-of-Tree =========="
 make O="$OUT_DIR" olddefconfig
 echo "========== [4/5] Starting the Compilation Process (Out-of-Tree) =========="
-make O="$OUT_DIR" CC="ccache gcc" INSTALL_MOD_STRIP=1 -j4 bindeb-pkg
+make O="$OUT_DIR" INSTALL_MOD_STRIP=1 -j$(nproc) bindeb-pkg
 echo "========== [5/5] Finished! =========="
