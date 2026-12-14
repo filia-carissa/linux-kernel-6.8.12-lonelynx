@@ -19,11 +19,10 @@ jobs:
 
       - name: 3. Install Kernel Build Dependencies
         run: |
-          sudo apt-get update
           sudo apt-get install -y \
-            build-essential bc bison flex libncurses-dev \
-            libssl-dev libelf-dev dwarves fakeroot rsync \
-            kmod cpio zstd lz4 git debhelper dpkg-dev wget
+                       build-essential gcc-13 bc bison flex libncurses-dev \
+                       libssl-dev libelf-dev dwarves fakeroot rsync \
+                       kmod cpio zstd lz4 xz-utils git debhelper dpkg-dev wget
 
       - name: 4. Run Build Script
         run: |
