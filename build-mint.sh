@@ -19,6 +19,7 @@ scripts/config --file "$OUT_DIR/.config" --set-str CONFIG_SYSTEM_TRUSTED_KEYS ""
 scripts/config --file "$OUT_DIR/.config" --set-str CONFIG_SYSTEM_REVOCATION_KEYS ""
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_MODULE_SIG_FORCE
 scripts/config --file "$OUT_DIR/.config" --set-str CONFIG_EXTRA_FIRMWARE ""
+scripts/config --file "$OUT_DIR/.config" --enable CONFIG_DEBUG_INFO_NONE
 
 echo "========== [3/5] Sync Config with Out-of-Tree =========="
 make O="$OUT_DIR" olddefconfig
