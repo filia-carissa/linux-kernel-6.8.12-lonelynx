@@ -17,7 +17,7 @@ jobs:
           df -h
 
       - name: 2. Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 3. Install Kernel Build Dependencies
         run: |
@@ -32,7 +32,7 @@ jobs:
           ./build-gentoo.sh
 
       - name: 5. Save Kernel Tarball Results (Artifacts)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: gentoo-kernel-tarball
           path: |
