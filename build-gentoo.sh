@@ -25,6 +25,6 @@ echo "========== [3/5] Validating Config =========="
 make O="$OUT_DIR" olddefconfig
 
 echo "========== [4/5] Starting the Compilation Process (Tarball) =========="
-make O="$OUT_DIR" CC="gcc-13" HOSTCC="gcc-13" INSTALL_MOD_STRIP=1 -j$(nproc) tarxz-pkg
+make O="$OUT_DIR" KCFLAGS="-march=sandybridge -mtune=sandybridge -O2 -pipe" CC="gcc-13" HOSTCC="gcc-13" INSTALL_MOD_STRIP=1 -j$(nproc) tarxz-pkg
 
 echo "========== [5/5] Finished! =========="
