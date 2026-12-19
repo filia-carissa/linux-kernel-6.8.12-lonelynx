@@ -7,32 +7,21 @@ jobs:
   build-kernel:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
-    container:
-      image: archlinux:latest
-      options: --privileged
 
     steps:
       - name: 1. Checkout Repository
         uses: actions/checkout@v4
 
-      - name: 2. Install Kernel Build Dependencies (Arch)
+      - name: 2. Install Build Dependencies & GCC-13
         run: |
-          pacman -Syu --noconfirm
-          pacman -S --noconfirm base-devel bc bison flex libelf \
-            pahole cpio zstd lz4 xz git wget
+          sudo apt-get update
+          sudo apt-get install -y build-essential libssl-dev bc bison flex \
+            libelf-dev dwarves cpio zstd lz4 xz-utils git wget gcc-13 g++-13
 
-      - name: 3. Patch OpenSSL ENGINE for 6.8.12 & Run Build Script
+      - name: 3. Run Build Script with GCC-13
         run: |
-          if grep -q "ENGINE_load_builtin_engines" scripts/sign-file.c; then
-            python3 - <<'EOF'
-          from pathlib import Path
-          p = Path("scripts/sign-file.c")
-          s = p.read_text()
-          if "OPENSSL_API_COMPAT" not in s:
-              s = "#define OPENSSL_SUPPRESS_DEPRECATED\n" + s
-          p.write_text(s)
-          EOF
-          fi
+          export CC=gcc-13
+          export HOSTCC=gcc-13
           chmod +x build-arch.sh
           ./build-arch.sh
 
