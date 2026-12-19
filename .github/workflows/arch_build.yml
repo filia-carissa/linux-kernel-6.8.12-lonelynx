@@ -1,0 +1,40 @@
+name: Build Arch Kernel 6.8.12
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    container:
+      image: archlinux:latest
+      options: --privileged
+
+    steps:
+      - name: 1. Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 2. Install Kernel Build Dependencies (Arch)
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm base-devel bc bison flex libelf \
+            pahole cpio zstd lz4 xz git wget
+
+      - name: 3. Run Build Script
+        run: |
+          chmod +x build-arch.sh
+          ./build-arch.sh
+
+      - name: 4. Pack to tar.zst for Arch
+        run: |
+          tar --zstd -cf linux-cachyos-6.8.12-arch.tar.zst pkg/
+          ls -lh *.tar.zst
+
+      - name: 5. Save Package Results (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-arch-kernel-6.8.12
+          path: |
+            *.tar.zst
+          retention-days: 7
