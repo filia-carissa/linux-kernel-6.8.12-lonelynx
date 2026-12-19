@@ -21,13 +21,24 @@ jobs:
           pacman -S --noconfirm base-devel bc bison flex libelf \
             pahole cpio zstd lz4 xz git wget
 
-      - name: 3. Run Build Script
+      - name: 3. Patch OpenSSL ENGINE for 6.8.12 & Run Build Script
         run: |
+          if grep -q "ENGINE_load_builtin_engines" scripts/sign-file.c; then
+            python3 - <<'EOF'
+          from pathlib import Path
+          p = Path("scripts/sign-file.c")
+          s = p.read_text()
+          if "OPENSSL_API_COMPAT" not in s:
+              s = "#define OPENSSL_SUPPRESS_DEPRECATED\n" + s
+          p.write_text(s)
+          EOF
+          fi
           chmod +x build-arch.sh
           ./build-arch.sh
 
       - name: 4. Pack to tar.zst for Arch
         run: |
+          ls -la
           tar --zstd -cf linux-cachyos-6.8.12-arch.tar.zst pkg/
           ls -lh *.tar.zst
 
