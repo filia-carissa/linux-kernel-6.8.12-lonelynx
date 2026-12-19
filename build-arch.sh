@@ -24,6 +24,12 @@ scripts/config --file "$OUT_DIR/.config" --set-str CONFIG_EXTRA_FIRMWARE ""
 scripts/config --file "$OUT_DIR/.config" --enable CONFIG_DEBUG_INFO_NONE
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_DRM_XE
 scripts/config --file "$OUT_DIR/.config" --enable CONFIG_DRM_I915
+scripts/config --file "$OUT_DIR/.config" --disable CONFIG_MODULE_SIG
+scripts/config --file "$OUT_DIR/.config" --disable CONFIG_MODULE_SIG_ALL
+scripts/config --file "$OUT_DIR/.config" --disable CONFIG_MODULE_SIG_FORCE
+scripts/config --file "$OUT_DIR/.config" --disable CONFIG_MODULE_SIG_SHA512
+scripts/config --file "$OUT_DIR/.config" --disable CONFIG_MODULE_SIG_SHA256
+scripts/config --file "$OUT_DIR/.config" --enable CONFIG_DEBUG_INFO_NONE
 
 echo "========== [3/5] Sync Config =========="
 make O="$OUT_DIR" olddefconfig
