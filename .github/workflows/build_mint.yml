@@ -1,4 +1,4 @@
-name: Build Linux Mint Kernel
+name: Build Linux Mint Kernel (Clang)
 
 on:
   workflow_dispatch:
@@ -19,20 +19,30 @@ jobs:
 
       - name: 3. Install Kernel Build Dependencies
         run: |
+          sudo apt-get update
           sudo apt-get install -y \
-                       build-essential gcc-13 bc bison flex libncurses-dev \
-                       libssl-dev libelf-dev dwarves fakeroot rsync \
-                       kmod cpio zstd lz4 xz-utils git debhelper dpkg-dev wget
+            build-essential bc bison flex libncurses-dev \
+            libssl-dev libelf-dev dwarves fakeroot rsync \
+            kmod cpio zstd lz4 xz-utils git debhelper dpkg-dev wget patchelf
 
-      - name: 4. Run Build Script
+      - name: 4. Setup Neutron Clang
+        run: |
+          mkdir -p "$HOME/toolchains/neutron-clang"
+          cd "$HOME/toolchains/neutron-clang"
+          wget -q "https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/06092026/neutron-clang-06092026.tar.zst"
+          tar --use-compress-program=unzstd -xf neutron-clang-06092026.tar.zst
+          rm neutron-clang-06092026.tar.zst
+          echo "$HOME/toolchains/neutron-clang/bin" >> $GITHUB_PATH
+
+      - name: 5. Run Build Script
         run: |
           chmod +x build-mint.sh
           ./build-mint.sh
 
-      - name: 5. Save Package Results .deb (Artifacts)
+      - name: 6. Save Package Results .deb (Artifacts)
         uses: actions/upload-artifact@v4
         with:
-          name: linux-mint-kernel-deb
+          name: linux-mint-kernel-deb-clang
           path: |
             **/*.deb
           retention-days: 7
