@@ -30,6 +30,7 @@ scripts/config --file "$OUT_DIR/.config" --enable CONFIG_LTO_CLANG_THIN
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_GENERIC_CPU
 scripts/config --file "$OUT_DIR/.config" --enable CONFIG_MCORE2
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_WERROR
+scripts/config --file "$OUT_DIR/.config" --disable CONFIG_CIFS
 
 
 echo "========== [3/5] Sync Config with Out-of-Tree =========="
