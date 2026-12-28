@@ -9,6 +9,20 @@ fi
 OUT_DIR="out"
 mkdir -p "$OUT_DIR"
 
+TOOLCHAIN_BIN="$HOME/toolchains/neutron-clang/bin"
+if [ -d "$TOOLCHAIN_BIN" ]; then
+  export PATH="$TOOLCHAIN_BIN:$PATH"
+else
+  echo "Warning: Neutron Clang not found at $TOOLCHAIN_BIN, falling back to system PATH"
+fi
+
+if command -v ccache &> /dev/null; then
+  echo "ccache detected: wrapping clang with ccache"
+  CC_CMD="ccache clang"
+else
+  CC_CMD="clang"
+fi
+
 clang --version
 ld.lld --version
 
@@ -45,13 +59,15 @@ make O="$OUT_DIR" ARCH=x86_64 LLVM=1 LLVM_IAS=1 olddefconfig
 
 MY_KCFLAGS="-march=sandybridge -mtune=sandybridge -fno-builtin-wcslen -fno-builtin-bcmp -fno-builtin-stpcpy -mllvm -enable-machine-outliner=never"
 
-echo "========== [4/5] Fast-Fail Check: Building bzImage First (~12 mins) =========="
+echo "========== [4/5] Fast-Fail Check: Building bzImage First =========="
 make O="$OUT_DIR" ARCH=x86_64 LLVM=1 LLVM_IAS=1 \
+  CC="$CC_CMD" \
   KCFLAGS="$MY_KCFLAGS" \
   -j$(nproc) bzImage
 
 echo "========== [5/5] Building Modules & Packaging .deb =========="
 make O="$OUT_DIR" ARCH=x86_64 LLVM=1 LLVM_IAS=1 \
+  CC="$CC_CMD" \
   KCFLAGS="$MY_KCFLAGS" \
   INSTALL_MOD_STRIP=1 -j$(nproc) bindeb-pkg
 

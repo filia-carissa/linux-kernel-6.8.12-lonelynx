@@ -529,7 +529,7 @@ LDFLAGS_MODULE  =
 CFLAGS_KERNEL	=
 RUSTFLAGS_KERNEL =
 AFLAGS_KERNEL	=
-LDFLAGS_vmlinux =
+LDFLAGS_vmlinux = --undefined-version --orphan-handling=warn 
 
 # Use USERINCLUDE when you must reference the UAPI directories only.
 USERINCLUDE    := \
