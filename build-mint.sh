@@ -12,10 +12,18 @@ mkdir -p "$OUT_DIR"
 clang --version
 ld.lld --version
 
-echo "========== [1/5] Preparing Config =========="
+echo "========== [1/5] Preparing Config & Patching LLD Compatibility =========="
 cp mint.config "$OUT_DIR/.config"
 
-echo "========== [2/5] Cleaning Canonical Keys & Module Signing =========="
+if ! grep -q -- "--no-relax" arch/x86/boot/compressed/Makefile; then
+  sed -i 's/^LDFLAGS_vmlinux :=/LDFLAGS_vmlinux := --no-relax -z notext --undefined-version --orphan-handling=warn /g' arch/x86/boot/compressed/Makefile
+fi
+
+if ! grep -q -- "--undefined-version" Makefile; then
+  sed -i 's/^LDFLAGS_vmlinux[[:space:]]*=/LDFLAGS_vmlinux = --undefined-version --orphan-handling=warn /g' Makefile
+fi
+
+echo "========== [2/5] Configuring ThinLTO & i5-2500 Optimizations =========="
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_DEBUG_INFO
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_DEBUG_INFO_BTF
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT
@@ -30,17 +38,21 @@ scripts/config --file "$OUT_DIR/.config" --enable CONFIG_LTO_CLANG_THIN
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_GENERIC_CPU
 scripts/config --file "$OUT_DIR/.config" --enable CONFIG_MCORE2
 scripts/config --file "$OUT_DIR/.config" --disable CONFIG_WERROR
-scripts/config --file "$OUT_DIR/.config" --disable CONFIG_CIFS
-
+scripts/config --file "$OUT_DIR/.config" --set-val CONFIG_FRAME_WARN 2048
 
 echo "========== [3/5] Sync Config with Out-of-Tree =========="
 make O="$OUT_DIR" ARCH=x86_64 LLVM=1 LLVM_IAS=1 olddefconfig
 
-echo "========== [4/5] Starting the Compilation Process (Out-of-Tree) =========="
-echo "========== [4/5] Starting the Compilation Process (Out-of-Tree) =========="
+MY_KCFLAGS="-march=sandybridge -mtune=sandybridge -fno-builtin-wcslen -fno-builtin-bcmp -fno-builtin-stpcpy -mllvm -enable-machine-outliner=never"
+
+echo "========== [4/5] Fast-Fail Check: Building bzImage First (~12 mins) =========="
 make O="$OUT_DIR" ARCH=x86_64 LLVM=1 LLVM_IAS=1 \
-  KCFLAGS="-march=sandybridge -mtune=sandybridge -fno-builtin-wcslen" \
-  LDFLAGS_vmlinux="--no-relax" \
+  KCFLAGS="$MY_KCFLAGS" \
+  -j$(nproc) bzImage
+
+echo "========== [5/5] Building Modules & Packaging .deb =========="
+make O="$OUT_DIR" ARCH=x86_64 LLVM=1 LLVM_IAS=1 \
+  KCFLAGS="$MY_KCFLAGS" \
   INSTALL_MOD_STRIP=1 -j$(nproc) bindeb-pkg
 
-echo "========== [5/5] Finished! =========="
+echo "========== Finished! =========="
