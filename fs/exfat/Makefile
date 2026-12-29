@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
+ccflags-y += -O3
 # Makefile for the linux exFAT filesystem support.
 #
 obj-$(CONFIG_EXFAT_FS) += exfat.o

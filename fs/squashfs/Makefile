@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0
 #
+ccflags-y += -O3
 # Makefile for the linux squashfs routines.
 #
 

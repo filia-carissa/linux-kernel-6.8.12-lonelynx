@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0
 #
+subdir-ccflags-y += -O3
 # Makefile for the ntfs3 filesystem support.
 #
 
